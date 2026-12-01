@@ -7,9 +7,9 @@ use warnings FATAL => 'all';
 use 5.014;
 use re '/aa';
 use Readonly;
-use List::Util                 qw{first};
-use Perl::Critic::Distribution ();
-use Perl::Critic::Utils        qw{ :severities };
+use Perl::Critic::Distribution      ();
+use Perl::Critic::Distribution::PPI qw{ packages_in package_at passes_value_on };
+use Perl::Critic::Utils             qw{ :severities };
 
 use parent qw{Perl::Critic::Policy};
 
@@ -303,46 +303,6 @@ sub result_of {
     return $leads->( $last, 0 );
 }
 
-=head3 packages_in
-
-The C<package> statements of a document, in order, for C<package_at>.  A
-document is searched once, and not once for each element.
-
-=cut
-
-sub packages_in {
-    my ($ppi) = @_;
-    return $ppi->find('PPI::Statement::Package') || [];
-}
-
-=head3 package_at
-
-    my $package = package_at( $elem, packages_in($ppi) );
-
-The package that an element is in: that of the block of a C<package NAME { }>
-around it, or else that of the last C<package NAME;> before it, or C<main>.
-
-=cut
-
-sub package_at {
-    my ( $elem, $packages ) = @_;
-
-    my $package = 'main';
-    foreach my $statement (@$packages) {
-        my $block = first { $_->isa('PPI::Structure::Block') } $statement->schildren;
-        if ($block) {
-            for ( my $up = $elem->parent; $up; $up = $up->parent ) {
-                return $statement->namespace if $up == $block;
-            }
-            next;
-        }
-        my ( $line,    $col )    = @{ $statement->location }[ 0, 1 ];
-        my ( $at_line, $at_col ) = @{ $elem->location }[ 0, 1 ];
-        $package = $statement->namespace if $line < $at_line || ( $line == $at_line && $col < $at_col );
-    }
-    return $package;
-}
-
 =head3 is_dropped
 
 Whether a call is a statement of its own, whose result goes nowhere.
@@ -367,11 +327,7 @@ sub is_dropped {
         return 0 if $part->isa('PPI::Token::Operator') && !$SEPARATOR{ $part->content };
     }
 
-    # The last statement of a block passes its value on, unless the block is
-    # that of an if, a loop or the like.
-    my $holder = $statement->parent;
-    return 1 if $statement->snext_sibling || !$holder->isa('PPI::Structure::Block');
-    return $holder->parent && $holder->parent->isa('PPI::Statement::Compound') ? 1 : 0;
+    return passes_value_on($statement) ? 0 : 1;
 }
 
 1;

@@ -117,20 +117,6 @@ The builtin whose result is the value of a block, or undef: that of a
 `return` anywhere in it, or of its last statement.  Not a `return` inside an
 inner sub, which returns from that sub.
 
-### packages\_in
-
-The `package` statements of a document, in order, for `package_at`.  A
-document is searched once, and not once for each element.
-
-### package\_at
-
-```perl
-my $package = package_at( $elem, packages_in($ppi) );
-```
-
-The package that an element is in: that of the block of a `package NAME { }`
-around it, or else that of the last `package NAME;` before it, or `main`.
-
 ### is\_dropped
 
 Whether a call is a statement of its own, whose result goes nowhere.
@@ -140,7 +126,7 @@ never start a plain statement, so they are never dropped calls.
 # BUGS
 
 Please report any bugs or feature requests on the bugtracker website
-[https://github.com/teodesian/perl-critic-policy-requirecheckedindirectresults/issues](https://github.com/teodesian/perl-critic-policy-requirecheckedindirectresults/issues)
+[https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-requirecheckedindirectresults/issues](https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-requirecheckedindirectresults/issues)
 
 When submitting a bug or request, please include a test-file or a
 patch to an existing test-file that illustrates the bug or desired
@@ -151,6 +137,11 @@ feature.
 Current Maintainers:
 
 - George S. Baugh <george@troglodyne.net>
+
+# CONTRIBUTORS
+
+- troglodyne-bot <troglodyne-bot@users.noreply.github.com>
+- troglodyne-robot <trogbot@troglodyne.net>
 
 # COPYRIGHT AND LICENSE
 

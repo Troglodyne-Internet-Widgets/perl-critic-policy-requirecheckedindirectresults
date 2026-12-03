@@ -77,13 +77,42 @@ one reports the results that the other was told to leave alone.
 `functions` and `exclude_functions`, as in
 `InputOutput::RequireCheckedSyscalls`.
 
+Returns a list of two HashRefs, the description of each parameter that
+Perl::Critic reads.
+
+```perl
+my @parameters = $policy->supported_parameters;
+```
+
 ### default\_severity
 
+Medium.
+
+Returns Int, the `$SEVERITY_MEDIUM` of [Perl::Critic::Utils](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3AUtils).
+
+```perl
+my $severity = $policy->default_severity;
+```
+
 ### default\_themes
+
+`bugs` and `maintenance`.
+
+Returns a list of strings, the names of the themes.
+
+```perl
+my @themes = $policy->default_themes;
+```
 
 ### applies\_to
 
 The whole document, because a call can come before the sub that it calls.
+
+Returns Str, the class `PPI::Document`.
+
+```perl
+my $class = $policy->applies_to;
+```
 
 ### initialize\_if\_enabled
 
@@ -93,7 +122,24 @@ Registers what this policy needs from each file of a distribution with
 which builtin it comes from, whatever the configuration.  A lexical sub is left
 out, because no other file can call it.
 
+Returns 1, from `initialize_if_enabled` of [Perl::Critic::Policy](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy), so that
+the policy runs.
+
+```perl
+my $enabled = $policy->initialize_if_enabled($config);
+```
+
 ### violates
+
+One violation for each dropped call of a sub whose value is a result, as
+["Dropped"](#dropped) says.
+
+Returns a list of Perl::Critic::Violation objects, one for each such call in
+the document.
+
+```perl
+my @violations = $policy->violates( $doc, $doc );
+```
 
 ## FUNCTIONS
 
@@ -111,17 +157,33 @@ statement, its full name and the builtin, `eval` for an `eval` block.  A sub
 that asks `wantarray` is not one, and a file under `autodie` or `Fatal` has
 none but its `eval` blocks.
 
+Returns a list of ArrayRefs, each of the PPI::Statement::Sub object, the full
+name of the sub as a string, and the name of the builtin.
+
 ### result\_of
 
 The builtin whose result is the value of a block, or undef: that of a
 `return` anywhere in it, or of its last statement.  Not a `return` inside an
 inner sub, which returns from that sub.
 
+Returns Str, the name of the builtin, or `eval`.  Returns undef when the value
+of the block is no such result.
+
+```perl
+my $builtin = result_of( $sub->block );
+```
+
 ### is\_dropped
 
 Whether a call is a statement of its own, whose result goes nowhere.
 ["Dropped"](#dropped) says when.  A method, a hash key and the name in a sub statement
 never start a plain statement, so they are never dropped calls.
+
+Returns 1 when the call is dropped, and 0 otherwise.
+
+```perl
+my $dropped = is_dropped($word);
+```
 
 # BUGS
 

@@ -4,7 +4,7 @@ Perl::Critic::Policy::ErrorHandling::RequireCheckedIndirectResults - Check the r
 
 # VERSION
 
-version 0.001
+version 0.002
 
 # DESCRIPTION
 
